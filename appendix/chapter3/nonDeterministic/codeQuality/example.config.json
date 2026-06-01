@@ -1,0 +1,33 @@
+{
+  "Weights": {
+    "Correctness": 25,
+    "Metrics": 10,
+    "Robustness": 15,
+    "Security": 20,
+    "Craftsmanship": 10,
+    "Readability": 10,
+    "Performance": 5,
+    "Testability": 5,
+    "Linting": 0
+  },
+  "EnabledCategories": [
+    "Correctness",
+    "Metrics",
+    "Robustness",
+    "Security",
+    "Craftsmanship",
+    "Readability",
+    "Performance",
+    "Testability"
+  ],
+  "Rules": {
+    "Robustness": {
+      "RequireShouldProcess": false
+    },
+    "Readability": {
+      "PenalizeAliases": true,
+      "RequirePascalCaseFunctions": true,
+      "RequireCommentBasedHelp": true
+    }
+  }
+}

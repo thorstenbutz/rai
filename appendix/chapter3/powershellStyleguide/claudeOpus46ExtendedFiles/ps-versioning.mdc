@@ -1,0 +1,21 @@
+---
+description: PowerShell module versioning and manifest rules (SemVer 2.0.0)
+globs: ["*.psd1"]
+---
+# Generated from: core/powershell-style-rules.yaml v1.0.0
+# Do not edit — regenerate from core.
+
+# Module Versioning (SemVer 2.0.0)
+
+- Use Semantic Versioning MAJOR.MINOR.PATCH for ModuleVersion (VER-001)
+  - Increment MAJOR for breaking changes
+  - Increment MINOR for backward-compatible additions
+  - Increment PATCH for backward-compatible bug fixes
+- Use pre-release labels via the Prerelease manifest field for unstable versions (VER-002)
+  - Format: -alpha, -beta.1, -rc.1
+  - Pre-release versions have lower precedence than the associated release
+- Never modify a released version — publish fixes as a new version number (VER-003)
+- Provide a complete module manifest (.psd1) for every module (VER-004)
+  - Required fields: ModuleVersion, Author, Description, FunctionsToExport
+  - Recommended: RequiredModules, FormatsToProcess, PrivateData.PSData
+- Reset PATCH to 0 when MINOR increments; reset MINOR and PATCH to 0 when MAJOR increments (VER-005)

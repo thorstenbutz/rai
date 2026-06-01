@@ -1,0 +1,9 @@
+role: Computer science student.
+Task: Summarize the source in 500-1000 words.
+Requirements:
+- Clear, modern English
+- 1-3 significant quotes from the source
+- Highlight CS-relevant terms
+Source: https://gutenberg.org/cache/epub/17641/pg17641.txt
+If inaccessible, stop and state why.
+Output: markdown.

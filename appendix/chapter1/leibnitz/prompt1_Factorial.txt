@@ -1,0 +1,1 @@
+Create a simple PowerShell function that calculates the factorial of a given value. Output: Code only.

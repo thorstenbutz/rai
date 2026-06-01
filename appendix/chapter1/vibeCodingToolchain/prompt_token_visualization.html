@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Token Visualizer</title>
+<style>
+  :root {
+    --bg: #ffffff; --bg2: #f8f7f4; --text: #1a1a1a; --text2: #6b6b6b; --text3: #9a9a9a; --border: rgba(0,0,0,0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1a1a1a; --bg2: #242424; --text: #e2e2e2; --text2: #9a9a9a; --text3: #6b6b6b; --border: rgba(255,255,255,0.12); }
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 28px 20px; max-width: 820px; margin: 0 auto; }
+  .tok { display:inline; padding:1px 0; border-radius:2px; font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size:13px; line-height:2.2; cursor:default; white-space:pre-wrap; }
+  .ws { opacity:.5; }
+  .hdr { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+  .hdr-title { font-size:16px; font-weight:500; }
+  .badge { font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size:12px; color: var(--text2); background: var(--bg2); border:1px solid var(--border); padding:3px 10px; border-radius:6px; }
+  .count { font-family: inherit; font-size:22px; font-weight:500; color: var(--text); }
+  #tip { font-size:11px; color: var(--text3); margin-top:4px; min-height:16px; transition:opacity .15s; }
+  .legend { font-size:12px; color: var(--text3); margin-top:10px; }
+  #out { line-height:2.3; }
+  textarea { width:100%; min-height:200px; background: var(--bg2); border:1px solid var(--border); border-radius:10px; padding:16px; color: var(--text); font-family: 'SF Mono', 'Cascadia Code', 'Fira Code', 'Consolas', monospace; font-size:13px; line-height:1.7; resize:vertical; outline:none; margin-top:8px; }
+  textarea:focus { border-color: var(--text3); }
+  .section-label { font-size:12px; color: var(--text3); font-weight:600; text-transform:uppercase; letter-spacing:0.06em; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="hdr-title">Token visualizer</span>
+  <span class="badge"><span class="count" id="cnt">0</span> tokens (approx.)</span>
+</div>
+<div id="out"></div>
+<div id="tip">Hover a token to inspect</div>
+<div class="legend">· = space &nbsp; ↵ = newline &nbsp; Approximate BPE segmentation — actual counts vary by model.</div>
+
+<div class="section-label" style="margin-top:24px">Edit prompt below</div>
+<textarea id="editor" spellcheck="false"></textarea>
+
+<script>
+const palette = [
+  {bg:'#fde68a',fg:'#92400e'},{bg:'#bbf7d0',fg:'#166534'},
+  {bg:'#bfdbfe',fg:'#1e40af'},{bg:'#fecaca',fg:'#991b1b'},
+  {bg:'#e9d5ff',fg:'#6b21a8'},{bg:'#fed7aa',fg:'#9a3412'},
+  {bg:'#a5f3fc',fg:'#155e75'},{bg:'#fda4af',fg:'#9f1239'},
+];
+
+const defaultText = `Role: PowerShell expert.\nTask: Write a single PowerShell advanced function with [CmdletBinding()].\n\nRequirements:\n- Approved verb per MS cmdlet verb list\n- Parameters: IPv4 subnet address [string], CIDR prefix length [int, 0-32], mandatory\n- Validate: CIDR range, valid IPv4, address matches subnet boundary — terminate with throw on invalid\n- Default return: [IPAddress[]] of host addresses only, excluding network and broadcast\n- Switch -IncludeNetwork: prepend network address, append broadcast address to same [IPAddress[]] output\n- Pipeline: ValueFromPipelineByPropertyName on all parameters\n- Pure bitwise arithmetic for subnet calculation\n\nStandards:\n- PowerShell 5.1+\n- PoshCode style guide, MS approved verbs\n- Inline comments on bitwise/subnet-math lines\n- CBH: Synopsis, Description, 3 Examples (basic, pipeline, -IncludeNetwork)\n- .LINK to RFC 950, 1878, 4632\n\nOutput: code only.`;
+
+const editor = document.getElementById('editor');
+const out = document.getElementById('out');
+const tip = document.getElementById('tip');
+const cnt = document.getElementById('cnt');
+
+editor.value = defaultText;
+
+function tokenize(text) {
+  if (!text) return [];
+  const pat = /(?:'s|'t|'re|'ve|'m|'ll|'d)|[A-Za-z][a-z]*|[A-Z]+(?=[A-Z][a-z]|\b)|[0-9]{1,3}|\s+(?=\S)|\s+$|[^\s\w]+|\s/g;
+  const tokens = [];
+  let m;
+  while ((m = pat.exec(text)) !== null) tokens.push(m[0]);
+  return tokens;
+}
+
+function render(text) {
+  const tokens = tokenize(text);
+  cnt.textContent = tokens.length;
+  out.innerHTML = '';
+
+  tokens.forEach((tok, i) => {
+    const c = palette[i % palette.length];
+    const isWs = /^\s+$/.test(tok);
+    const span = document.createElement('span');
+    span.className = 'tok' + (isWs ? ' ws' : '');
+    span.style.background = c.bg;
+    span.style.color = c.fg;
+    span.textContent = isWs ? tok.replace(/ /g, '·').replace(/\n/g, '↵\n') : tok;
+    span.addEventListener('mouseenter', () => {
+      tip.textContent = `Token ${i + 1}: "${tok.replace(/\n/g, '\\n')}" — ${tok.length} char${tok.length > 1 ? 's' : ''}`;
+    });
+    span.addEventListener('mouseleave', () => {
+      tip.textContent = 'Hover a token to inspect';
+    });
+    out.appendChild(span);
+  });
+}
+
+let debounce;
+editor.addEventListener('input', () => {
+  clearTimeout(debounce);
+  debounce = setTimeout(() => render(editor.value), 150);
+});
+
+render(defaultText);
+</script>
+</body>
+</html>

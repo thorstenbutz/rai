@@ -1,0 +1,995 @@
+---
+schema_version: "1.0.0"
+generated_date: "2026-04-06"
+title: "PowerShell Coding Standard — Unified Rule Set"
+description: >
+  Machine-readable PowerShell coding standard synthesised from PoshCode
+  Practice & Style Guide, Microsoft PowerShell Style Guide, and Semantic
+  Versioning 2.0.0, cross-checked against PSScriptAnalyzer defaults and
+  community consensus.
+sources:
+  S1:
+    name: "PoshCode PowerShell Practice & Style"
+    url: "https://github.com/poshcode/powershellpracticeandstyle"
+    license: "CC BY-SA 4.0"
+  S2:
+    name: "Microsoft PowerShell Style Guide"
+    url: "https://learn.microsoft.com/en-us/powershell/scripting/community/contributing/powershell-style-guide"
+  S3:
+    name: "Semantic Versioning 2.0.0"
+    url: "https://semver.org/"
+tool_compatibility:
+  PSScriptAnalyzer: "Rules tagged enforcement: auto map to built-in PSSA rules."
+  agents_md: "vendor/AGENTS.md provides a condensed cross-tool projection."
+
+categories:
+  - Naming
+  - Formatting
+  - FunctionDesign
+  - Documentation
+  - ErrorHandling
+  - Output
+  - Performance
+  - Security
+  - Versioning
+  - LanguageInterop
+
+# ═══════════════════════════════════════════════════════════════════
+# NAMING
+# ═══════════════════════════════════════════════════════════════════
+rules:
+
+- id: NAM-001
+  category: Naming
+  severity: error
+  title: "Use Verb-Noun format for function and cmdlet names"
+  description: >
+    All advanced functions and cmdlets must use the Verb-Noun naming
+    pattern with PascalCase. Use only approved verbs from Get-Verb.
+  rationale: "Ensures discoverability and consistency with the PowerShell ecosystem."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Naming-Conventions" }
+    - { source: S2, section: "Formatting command syntax elements" }
+    - { source: WEB, section: "PSScriptAnalyzer PSUseApprovedVerbs" }
+  examples:
+    correct: "function Get-UserProfile { }"
+    incorrect: "function getUserProfile { }"
+  tags: [naming, functions, discoverability]
+
+- id: NAM-002
+  category: Naming
+  severity: warning
+  title: "Use PascalCase for all public identifiers"
+  description: >
+    Module names, function names, parameter names, class names, enum names,
+    and public variables must use PascalCase.
+  rationale: "Follows .NET capitalization conventions adopted by PowerShell."
+  enforcement: partial
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Capitalization Conventions" }
+  examples:
+    correct: "$ComputerName = 'SERVER01'"
+    incorrect: "$computername = 'SERVER01'"
+  tags: [naming, casing]
+
+- id: NAM-003
+  category: Naming
+  severity: warning
+  title: "Write PowerShell keywords in lowercase"
+  description: >
+    Language keywords (foreach, if, param, dynamicparam) and operators
+    (-eq, -match, -gt) must be lowercase.
+  rationale: "Distinguishes keywords from user-defined identifiers."
+  enforcement: partial
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Capitalization Conventions" }
+  examples:
+    correct: "foreach ($item in $collection) { }"
+    incorrect: "ForEach ($item in $collection) { }"
+  tags: [naming, casing, keywords]
+
+- id: NAM-004
+  category: Naming
+  severity: error
+  title: "Use full command names, not aliases"
+  description: >
+    Always use the full Verb-Noun command name in scripts. Never use
+    aliases such as gci, ls, dir, ?, %, or positional shortcuts.
+  rationale: "Aliases vary across environments; full names ensure portability and readability."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Naming-Conventions" }
+    - { source: S2, section: "Don't use aliases in examples" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidUsingCmdletAliases" }
+  examples:
+    correct: "Get-ChildItem -Path C:\\Temp"
+    incorrect: "gci C:\\Temp"
+  tags: [naming, aliases, portability]
+
+- id: NAM-005
+  category: Naming
+  severity: warning
+  title: "Use full, explicit parameter names"
+  description: >
+    Specify parameter names explicitly. Do not rely on positional
+    binding in scripts.
+  rationale: "Prevents ambiguity and protects against future parameter set changes."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Naming-Conventions" }
+    - { source: S2, section: "Using parameters in examples" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidUsingPositionalParameters" }
+  examples:
+    correct: "Get-Process -Name Explorer"
+    incorrect: "Get-Process Explorer"
+  tags: [naming, parameters, readability]
+
+- id: NAM-006
+  category: Naming
+  severity: warning
+  title: "Use full, explicit paths — avoid ~ and relative paths"
+  description: >
+    Base paths on $PSScriptRoot or absolute paths. Do not use ~ (provider-
+    dependent) or bare relative paths (unsafe with .NET methods).
+  rationale: "~ depends on the current provider; relative paths diverge between PowerShell and .NET."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Naming-Conventions, Avoid ~" }
+  examples:
+    correct: "Get-Content \"$PSScriptRoot\\README.md\""
+    incorrect: "Get-Content .\\README.md"
+  tags: [naming, paths, portability]
+
+- id: NAM-007
+  category: Naming
+  severity: information
+  title: "Use two-letter uppercase for two-letter acronyms only"
+  description: >
+    Two-letter acronyms keep both letters uppercase (e.g. $PSBoundParameters,
+    Get-PSDrive). Do not extend this to compound acronyms.
+  rationale: "Consistent with .NET framework design guidelines."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Capitalization Conventions" }
+  examples:
+    correct: "Get-PSDrive"
+    incorrect: "Start-AzureRMVM"
+  tags: [naming, casing, acronyms]
+
+# ═══════════════════════════════════════════════════════════════════
+# FORMATTING
+# ═══════════════════════════════════════════════════════════════════
+
+- id: FMT-001
+  category: Formatting
+  severity: warning
+  title: "Use four spaces per indentation level"
+  description: >
+    Configure editors to insert spaces, not tabs. Use four spaces for
+    each indentation level. Continuation lines may indent further.
+  rationale: "Consistent indentation across editors and terminals."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Indentation" }
+  examples:
+    correct: |
+      function Test-Code {
+          foreach ($i in 1..10) {
+              $i
+          }
+      }
+    incorrect: |
+      function Test-Code {
+        foreach ($i in 1..10) {
+        $i
+        }
+      }
+  tags: [formatting, indentation]
+
+- id: FMT-002
+  category: Formatting
+  severity: warning
+  title: "Limit lines to 115 characters"
+  description: >
+    Keep lines to a maximum of 115 characters. Use splatting or
+    implied line continuation (parentheses, brackets, braces) to
+    break long lines.
+  rationale: "Fits default PowerShell console width and enables side-by-side diffs."
+  enforcement: partial
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Maximum Line Length" }
+  examples:
+    correct: |
+      $params = @{ Class = 'Win32_LogicalDisk'; Filter = "DriveType=3" }
+      Get-WmiObject @params
+    incorrect: |
+      Get-WmiObject -Class Win32_LogicalDisk -Filter "DriveType=3" -ComputerName SERVER2 -Credential $cred -Authentication PacketPrivacy
+  tags: [formatting, line-length, splatting]
+
+- id: FMT-003
+  category: Formatting
+  severity: warning
+  title: "Use One True Brace Style (OTBS / K&R variant)"
+  description: >
+    Place opening braces at the end of the statement line. Place closing
+    braces at the beginning of a new line. Exception: short scriptblocks
+    passed to parameters may be on one line.
+  rationale: "Prevents accidental code breaks when inserting lines; consistent with DSC and pipeline syntax."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, One True Brace Style" }
+    - { source: WEB, section: "PSScriptAnalyzer PSPlaceOpenBrace / PSPlaceCloseBrace" }
+  examples:
+    correct: |
+      if ($condition) {
+          Do-Something
+      } else {
+          Do-Other
+      }
+    incorrect: |
+      if ($condition)
+      {
+          Do-Something
+      }
+  tags: [formatting, braces, consistency]
+
+- id: FMT-004
+  category: Formatting
+  severity: warning
+  title: "Avoid backtick line continuation"
+  description: >
+    Use splatting, implied continuation inside (), [], {}, or pipe
+    breaks instead of backtick line continuation characters.
+  rationale: "Backticks are invisible, fragile (trailing whitespace breaks them), and hard to debug."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Readability, READ-02" }
+    - { source: S2, section: "Avoid line continuation in code samples" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidTrailingWhitespace (related)" }
+  examples:
+    correct: |
+      $params = @{
+          Class        = 'Win32_LogicalDisk'
+          Filter       = "DriveType=3"
+          ComputerName = 'SERVER2'
+      }
+      Get-WmiObject @params
+    incorrect: |
+      Get-WmiObject -Class Win32_LogicalDisk `
+                    -Filter "DriveType=3" `
+                    -ComputerName SERVER2
+  tags: [formatting, backtick, splatting]
+
+- id: FMT-005
+  category: Formatting
+  severity: information
+  title: "Surround functions and classes with two blank lines"
+  description: >
+    Place two blank lines before and after function and class definitions.
+    Use one blank line between method definitions within a class.
+  rationale: "Visual separation aids scanning."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Blank Lines and Whitespace" }
+  examples:
+    correct: "(two blank lines before function)"
+    incorrect: "(no blank line before function)"
+  tags: [formatting, whitespace]
+
+- id: FMT-006
+  category: Formatting
+  severity: warning
+  title: "Use spaces around operators and parameters"
+  description: >
+    Place a single space around assignment, comparison, and math
+    operators. Exception: no space for unary operators ($i++) and
+    colon-bound switch values (-Wait:$true).
+  rationale: "Improves readability and is consistent with .NET conventions."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Spaces around parameters" }
+    - { source: WEB, section: "PSScriptAnalyzer PSUseConsistentWhitespace" }
+  examples:
+    correct: "$variable = Get-Content -Path $FilePath"
+    incorrect: "$variable=Get-Content $FilePath"
+  tags: [formatting, whitespace, operators]
+
+- id: FMT-007
+  category: Formatting
+  severity: warning
+  title: "Avoid semicolons as line terminators"
+  description: >
+    Do not end lines with semicolons. They are unnecessary in
+    PowerShell and create noise in diffs.
+  rationale: "Reduces diff noise and avoids copy-paste errors."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Avoid Semicolons" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidSemicolonsAsLineTerminators" }
+  examples:
+    correct: |
+      $Options = @{
+          Margin = 2
+          Padding = 2
+      }
+    incorrect: |
+      $Options = @{
+          Margin = 2;
+          Padding = 2;
+      }
+  tags: [formatting, semicolons]
+
+- id: FMT-008
+  category: Formatting
+  severity: information
+  title: "Remove trailing whitespace"
+  description: "Lines must not have trailing spaces or tabs."
+  rationale: "Prevents phantom diffs and is flagged by most linters."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Trailing spaces" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidTrailingWhitespace" }
+  examples:
+    correct: "$x = 1"
+    incorrect: "$x = 1   "
+  tags: [formatting, whitespace]
+
+# ═══════════════════════════════════════════════════════════════════
+# FUNCTION DESIGN
+# ═══════════════════════════════════════════════════════════════════
+
+- id: FUN-001
+  category: FunctionDesign
+  severity: error
+  title: "Always use [CmdletBinding()] on functions and scripts"
+  description: >
+    Every script or function must begin with [CmdletBinding()].
+    This enables common parameters and consistent stream handling.
+  rationale: "Enables -Verbose, -Debug, -ErrorAction, -ErrorVariable, and other common parameters."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Always Start With CmdletBinding" }
+    - { source: WEB, section: "PSScriptAnalyzer PSUseCmdletCorrectly" }
+  examples:
+    correct: |
+      function Get-Data {
+          [CmdletBinding()]
+          param()
+          process { }
+      }
+    incorrect: |
+      function Get-Data {
+          param()
+      }
+  tags: [functions, cmdletbinding, common-parameters]
+
+- id: FUN-002
+  category: FunctionDesign
+  severity: warning
+  title: "Declare param(), begin, process, end blocks explicitly"
+  description: >
+    Use the explicit block names in order: param(), begin, process,
+    end. Avoid unnamed script blocks and the filter keyword.
+  rationale: "Explicit blocks clarify execution flow and improve maintainability."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Code-Layout-and-Formatting, Prefer param begin process end" }
+  examples:
+    correct: |
+      [CmdletBinding()]
+      param()
+      process { }
+      end { }
+    incorrect: "filter Get-Data { $_ }"
+  tags: [functions, structure, readability]
+
+- id: FUN-003
+  category: FunctionDesign
+  severity: warning
+  title: "Avoid the return keyword — emit objects directly"
+  description: >
+    Do not use 'return' to output objects. Place the object on its
+    own line in the process block.
+  rationale: "return exits the scope; emitting directly supports pipeline streaming."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Function-Structure" }
+  examples:
+    correct: |
+      process {
+          [PSCustomObject]@{ Name = $Name }
+      }
+    incorrect: |
+      end { return $result }
+  tags: [functions, return, pipeline]
+
+- id: FUN-004
+  category: FunctionDesign
+  severity: warning
+  title: "Emit output in the process block, not begin or end"
+  description: >
+    Pipeline output belongs in process {} to preserve streaming.
+    Use begin/end for setup and teardown only.
+  rationale: "Preserves pipeline streaming behaviour for piped input."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Function-Structure" }
+  examples:
+    correct: "process { [PSCustomObject]@{ X = $_ } }"
+    incorrect: "end { $results }"
+  tags: [functions, pipeline, process-block]
+
+- id: FUN-005
+  category: FunctionDesign
+  severity: warning
+  title: "Use parameter validation attributes instead of body validation"
+  description: >
+    Prefer [ValidateNotNullOrEmpty()], [ValidateRange()], [ValidateSet()],
+    [ValidatePattern()], [ValidateScript()] over manual if/throw checks.
+  rationale: "Declarative validation runs before the function body, provides consistent errors."
+  enforcement: partial
+  references:
+    - { source: S1, section: "Style-Guide/Function-Structure, Validation Attributes" }
+  examples:
+    correct: |
+      param(
+          [ValidateRange(1,100)]
+          [int]$Count
+      )
+    incorrect: |
+      param([int]$Count)
+      if ($Count -lt 1 -or $Count -gt 100) { throw "Bad" }
+  tags: [functions, validation, parameters]
+
+- id: FUN-006
+  category: FunctionDesign
+  severity: warning
+  title: "Specify [OutputType()] on all advanced functions"
+  description: >
+    Declare the output type to aid intellisense, documentation, and
+    pipeline consumers. Use per-parameter-set variants when applicable.
+  rationale: "Enables tooling support and communicates contract to callers."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Function-Structure, OutputType" }
+    - { source: WEB, section: "PSScriptAnalyzer PSUseOutputTypeCorrectly" }
+  examples:
+    correct: |
+      [CmdletBinding()]
+      [OutputType([System.IO.FileInfo])]
+      param()
+    incorrect: "(no OutputType attribute)"
+  tags: [functions, output-type, tooling]
+
+- id: FUN-007
+  category: FunctionDesign
+  severity: warning
+  title: "Provide DefaultParameterSetName when using parameter sets"
+  description: >
+    If any parameter uses ParameterSetName, the CmdletBinding attribute
+    must include DefaultParameterSetName.
+  rationale: "Prevents ambiguous parameter binding errors."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Function-Structure" }
+  examples:
+    correct: "[CmdletBinding(DefaultParameterSetName = 'ByName')]"
+    incorrect: "[CmdletBinding()]  # with parameters using ParameterSetName"
+  tags: [functions, parameter-sets]
+
+- id: FUN-008
+  category: FunctionDesign
+  severity: warning
+  title: "Use ShouldProcess for state-changing functions"
+  description: >
+    Functions that modify system state must declare SupportsShouldProcess
+    and call $PSCmdlet.ShouldProcess() before making changes.
+  rationale: "Enables -WhatIf and -Confirm for safe execution."
+  enforcement: auto
+  references:
+    - { source: WEB, section: "PSScriptAnalyzer PSUseShouldProcessForStateChangingFunctions" }
+  examples:
+    correct: |
+      [CmdletBinding(SupportsShouldProcess)]
+      param()
+      process {
+          if ($PSCmdlet.ShouldProcess($target, 'Remove')) {
+              Remove-Item $target
+          }
+      }
+    incorrect: "Remove-Item $target  # no ShouldProcess guard"
+  tags: [functions, shouldprocess, safety]
+
+# ═══════════════════════════════════════════════════════════════════
+# DOCUMENTATION
+# ═══════════════════════════════════════════════════════════════════
+
+- id: DOC-001
+  category: Documentation
+  severity: warning
+  title: "Write comment-based help for every function"
+  description: >
+    Include at minimum .SYNOPSIS and one .EXAMPLE in a comment block
+    inside the function (not above it).
+  rationale: "Keeps help near the code it documents; enables Get-Help."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Style-Guide/Documentation-and-Comments, DOC-01" }
+    - { source: WEB, section: "PSScriptAnalyzer PSProvideCommentHelp" }
+  examples:
+    correct: |
+      function Get-Data {
+          <#
+          .SYNOPSIS
+              Retrieves data from source.
+          .EXAMPLE
+              Get-Data -Source 'DB'
+          #>
+          [CmdletBinding()]
+          param()
+      }
+    incorrect: "function Get-Data { param() }"
+  tags: [documentation, help, synopsis]
+
+- id: DOC-002
+  category: Documentation
+  severity: information
+  title: "Document each parameter above its declaration"
+  description: >
+    Place a comment line directly above each parameter in the param
+    block rather than using .PARAMETER in the help block.
+  rationale: "Proximity to code keeps docs in sync with changes."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Documentation-and-Comments, Document Each Parameter" }
+  examples:
+    correct: |
+      param(
+          # The target computer name
+          [string]$ComputerName
+      )
+    incorrect: "(parameter with no inline comment)"
+  tags: [documentation, parameters]
+
+- id: DOC-003
+  category: Documentation
+  severity: information
+  title: "Write comments that explain why, not what"
+  description: >
+    Comments should capture reasoning and decisions, not restate
+    what the code does. Exception: regex patterns.
+  rationale: "Well-written PowerShell is self-explanatory; redundant comments add noise."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Documentation-and-Comments" }
+  examples:
+    correct: "# Rendering box obscures a couple of pixels"
+    incorrect: "# Increment Margin by 2"
+  tags: [documentation, comments, clarity]
+
+- id: DOC-004
+  category: Documentation
+  severity: information
+  title: "Write comment-based help in simple language"
+  description: >
+    Use short sentences, simple words, and complete sentences.
+    Target developers trying to understand usage, not academics.
+  rationale: "Accessible help increases adoption and reduces support burden."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Style-Guide/Documentation-and-Comments" }
+  examples:
+    correct: ".SYNOPSIS  Gets user profiles from Active Directory."
+    incorrect: ".SYNOPSIS  Facilitates the retrieval of user profile objects."
+  tags: [documentation, help, clarity]
+
+# ═══════════════════════════════════════════════════════════════════
+# ERROR HANDLING
+# ═══════════════════════════════════════════════════════════════════
+
+- id: ERR-001
+  category: ErrorHandling
+  severity: error
+  title: "Use -ErrorAction Stop on cmdlets inside try blocks"
+  description: >
+    When trapping errors, set -ErrorAction Stop on the cmdlet to
+    convert non-terminating errors into trappable exceptions.
+  rationale: "Non-terminating errors skip catch blocks by default."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Error-Handling" }
+  examples:
+    correct: |
+      try {
+          Get-Item -Path $p -ErrorAction Stop
+      } catch {
+          Write-Warning $_.Exception.Message
+      }
+    incorrect: |
+      try {
+          Get-Item -Path $p
+      } catch {
+          # never reached for non-terminating errors
+      }
+  tags: [error-handling, try-catch, ErrorAction]
+
+- id: ERR-002
+  category: ErrorHandling
+  severity: warning
+  title: "Place the entire transaction inside the try block"
+  description: >
+    Group all dependent commands in a single try block rather than
+    using flags to track success outside try/catch.
+  rationale: "Simplifies control flow and prevents partial execution."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Error-Handling" }
+  examples:
+    correct: |
+      try {
+          Do-Step1 -ErrorAction Stop
+          Do-Step2 -ErrorAction Stop
+      } catch { Handle-Error }
+    incorrect: |
+      try { Do-Step1 -ErrorAction Stop } catch { $ok = $false }
+      if ($ok) { Do-Step2 }
+  tags: [error-handling, transactions]
+
+- id: ERR-003
+  category: ErrorHandling
+  severity: warning
+  title: "Use terminating errors for critical failures"
+  description: >
+    Use $PSCmdlet.ThrowTerminatingError() or throw for conditions
+    that should halt execution. Use Write-Error for non-fatal issues.
+  rationale: "Communicates severity correctly to callers and pipeline consumers."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Error-Handling" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidUsingThrow (module context)" }
+  examples:
+    correct: |
+      $PSCmdlet.ThrowTerminatingError(
+          [System.Management.Automation.ErrorRecord]::new(
+              [System.Exception]::new('Fatal'),
+              'FatalError', 'InvalidOperation', $null
+          )
+      )
+    incorrect: "Write-Error 'Fatal error'  # caller may not notice"
+  tags: [error-handling, terminating-errors]
+
+# ═══════════════════════════════════════════════════════════════════
+# OUTPUT
+# ═══════════════════════════════════════════════════════════════════
+
+- id: OUT-001
+  category: Output
+  severity: warning
+  title: "Use Write-Verbose, Write-Debug, Write-Information for status messages"
+  description: >
+    Do not use Write-Host for informational output. Use the appropriate
+    stream cmdlet. Write-Host is acceptable only for Show-* or
+    Format-* functions and interactive prompts.
+  rationale: "Write-Host cannot be captured or redirected in scripts."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Best-Practices/Output-and-Formatting" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidUsingWriteHost" }
+  examples:
+    correct: "Write-Verbose 'Processing item...'"
+    incorrect: "Write-Host 'Processing item...'"
+  tags: [output, streams, Write-Host]
+
+- id: OUT-002
+  category: Output
+  severity: warning
+  title: "Do not use Format-* cmdlets inside functions"
+  description: >
+    Never use Format-Table, Format-List inside reusable functions.
+    Define formatting in .format.ps1xml files via the module manifest.
+  rationale: "Format-* cmdlets destroy object properties and break pipeline consumers."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Output-and-Formatting" }
+  examples:
+    correct: "output raw [PSCustomObject] and use .format.ps1xml"
+    incorrect: "Get-Data | Format-Table  # inside a function"
+  tags: [output, formatting, pipeline]
+
+- id: OUT-003
+  category: Output
+  severity: information
+  title: "Avoid mixing output types in a single command"
+  description: >
+    A single function should output one type of object. Mixed types
+    cause broken table/list rendering.
+  rationale: "Mixed types produce empty columns and unexpected list breaks."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Output-and-Formatting" }
+  examples:
+    correct: "output only [PSCustomObject] with consistent properties"
+    incorrect: "emit strings and objects in the same function"
+  tags: [output, consistency]
+
+# ═══════════════════════════════════════════════════════════════════
+# PERFORMANCE
+# ═══════════════════════════════════════════════════════════════════
+
+- id: PRF-001
+  category: Performance
+  severity: information
+  title: "Measure before optimising — use Measure-Command or Profiler"
+  description: >
+    When multiple approaches exist and data sets are large, benchmark
+    with Measure-Command or the Profiler module before choosing.
+  rationale: "Performance intuition is frequently wrong in PowerShell."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Performance" }
+  examples:
+    correct: "Measure-Command { Get-Content $file | ForEach-Object { } }"
+    incorrect: "assume pipeline is always faster without measuring"
+  tags: [performance, measurement]
+
+- id: PRF-002
+  category: Performance
+  severity: information
+  title: "Prefer pipeline streaming over buffering entire collections"
+  description: >
+    When processing large files or data sets, stream objects through
+    the pipeline or use StreamReader rather than loading everything
+    into memory with Get-Content.
+  rationale: "Avoids memory exhaustion on large inputs."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Performance" }
+  examples:
+    correct: "Get-Content $file | ForEach-Object { process $_ }"
+    incorrect: "$all = Get-Content $file; foreach ($line in $all) { }"
+  tags: [performance, streaming, memory]
+
+- id: PRF-003
+  category: Performance
+  severity: warning
+  title: "Use [int] and [uint32] explicitly to avoid int64 sign-extension in bitwise operations"
+  description: >
+    When performing bitwise operations on IPv4 addresses or other
+    32-bit values, cast operands to [uint32] or mask results with
+    -band 0xFFFFFFFF to prevent implicit [int64] sign-extension.
+  rationale: "PowerShell silently promotes [int] to [int64] in bitwise ops, producing incorrect results for values with the high bit set."
+  enforcement: manual
+  references:
+    - { source: WEB, section: "Community — PowerShell int64 sign-extension bug in bitwise operations" }
+  examples:
+    correct: "[uint32]$mask = -bnot [uint32]$hostBits"
+    incorrect: "$mask = -bnot $hostBits  # implicit int64 promotion"
+  tags: [performance, bitwise, type-safety]
+
+# ═══════════════════════════════════════════════════════════════════
+# SECURITY
+# ═══════════════════════════════════════════════════════════════════
+
+- id: SEC-001
+  category: Security
+  severity: error
+  title: "Use [PSCredential] for credentials — never plain-text passwords"
+  description: >
+    Accept credentials as [System.Management.Automation.PSCredential]
+    parameters. Never accept passwords as [string] or store them in
+    plain text.
+  rationale: "PSCredential stores passwords as SecureString, reducing exposure."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Best-Practices/Security" }
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidUsingPlainTextForPassword" }
+  examples:
+    correct: "param([PSCredential]$Credential)"
+    incorrect: "param([string]$Password)"
+  tags: [security, credentials, secrets]
+
+- id: SEC-002
+  category: Security
+  severity: error
+  title: "Never use ConvertTo-SecureString with -AsPlainText in production"
+  description: >
+    ConvertTo-SecureString -String 'x' -AsPlainText -Force embeds
+    credentials in source code. Use Get-Credential or certificate-
+    based encryption instead.
+  rationale: "Hard-coded secrets are exposed in source control and process memory."
+  enforcement: auto
+  references:
+    - { source: WEB, section: "PSScriptAnalyzer PSAvoidUsingConvertToSecureStringWithPlainText" }
+  examples:
+    correct: "$cred = Get-Credential"
+    incorrect: "$pw = ConvertTo-SecureString 'P@ss' -AsPlainText -Force"
+  tags: [security, secrets, hardcoded]
+
+- id: SEC-003
+  category: Security
+  severity: warning
+  title: "Accept PSCredential as a parameter — do not call Get-Credential inside functions"
+  description: >
+    Let callers provide credentials via parameter so they can reuse
+    stored credential objects.
+  rationale: "Enables automation and prevents interactive prompts in non-interactive contexts."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Security" }
+  examples:
+    correct: |
+      param(
+          [PSCredential]$Credential
+      )
+    incorrect: |
+      $cred = Get-Credential  # inside function body
+  tags: [security, credentials, automation]
+
+# ═══════════════════════════════════════════════════════════════════
+# VERSIONING (from S3 — SemVer 2.0.0)
+# ═══════════════════════════════════════════════════════════════════
+
+- id: VER-001
+  category: Versioning
+  severity: error
+  title: "Use Semantic Versioning (MAJOR.MINOR.PATCH) for module versions"
+  description: >
+    Module manifest ModuleVersion must follow X.Y.Z format.
+    Increment MAJOR for breaking changes, MINOR for backward-
+    compatible additions, PATCH for bug fixes.
+  rationale: "SemVer communicates change impact to consumers and dependency resolvers."
+  enforcement: manual
+  references:
+    - { source: S3, section: "Specification, rules 1-8" }
+    - { source: S1, section: "Best-Practices/Metadata-Versioning-and-Packaging" }
+  examples:
+    correct: "ModuleVersion = '2.1.0'"
+    incorrect: "ModuleVersion = '2.1'"
+  tags: [versioning, semver, modules]
+
+- id: VER-002
+  category: Versioning
+  severity: warning
+  title: "Use pre-release labels for unstable versions"
+  description: >
+    Append a hyphen and identifiers (e.g. -alpha, -beta.1, -rc.1)
+    to the version for pre-release builds. Pre-release versions have
+    lower precedence than the associated release.
+  rationale: "Signals instability to consumers and dependency resolvers."
+  enforcement: manual
+  references:
+    - { source: S3, section: "Specification, rule 9" }
+  examples:
+    correct: "ModuleVersion = '3.0.0'; Prerelease = '-beta.1'"
+    incorrect: "ModuleVersion = '3.0.0-beta'  # not valid in PSD1"
+  tags: [versioning, semver, prerelease]
+
+- id: VER-003
+  category: Versioning
+  severity: error
+  title: "Never modify a released version — release a new version instead"
+  description: >
+    Once a versioned module has been published, its contents must not
+    change. Any modifications require a new version number.
+  rationale: "Immutable releases prevent dependency corruption."
+  enforcement: manual
+  references:
+    - { source: S3, section: "Specification, rule 3" }
+  examples:
+    correct: "publish fix as 1.2.1"
+    incorrect: "overwrite 1.2.0 in gallery with fix"
+  tags: [versioning, semver, immutability]
+
+- id: VER-004
+  category: Versioning
+  severity: warning
+  title: "Provide a module manifest (.psd1) for every module"
+  description: >
+    Ship a .psd1 manifest declaring ModuleVersion, Author, Description,
+    RequiredModules, FunctionsToExport, and FormatsToProcess.
+  rationale: "Manifests enable discovery, dependency resolution, and proper module loading."
+  enforcement: auto
+  references:
+    - { source: S1, section: "Best-Practices/Metadata-Versioning-and-Packaging" }
+    - { source: WEB, section: "PSScriptAnalyzer PSMissingModuleManifestField" }
+  examples:
+    correct: "New-ModuleManifest -Path MyModule.psd1 -ModuleVersion '1.0.0'"
+    incorrect: "ship .psm1 without manifest"
+  tags: [versioning, manifest, modules]
+
+- id: VER-005
+  category: Versioning
+  severity: warning
+  title: "Reset PATCH and MINOR on higher-level increments"
+  description: >
+    When MINOR increments, reset PATCH to 0. When MAJOR increments,
+    reset both MINOR and PATCH to 0.
+  rationale: "SemVer specification requirement for correct version ordering."
+  enforcement: manual
+  references:
+    - { source: S3, section: "Specification, rules 7-8" }
+  examples:
+    correct: "1.3.2 -> 2.0.0 (breaking change)"
+    incorrect: "1.3.2 -> 2.3.2 (MINOR/PATCH not reset)"
+  tags: [versioning, semver]
+
+# ═══════════════════════════════════════════════════════════════════
+# LANGUAGE / INTEROP
+# ═══════════════════════════════════════════════════════════════════
+
+- id: LNG-001
+  category: LanguageInterop
+  severity: information
+  title: "Target the lowest PowerShell version that meets requirements"
+  description: >
+    Use #Requires -Version to declare the minimum version. Write for
+    the broadest compatibility unless newer features provide clear
+    benefit.
+  rationale: "Maximises portability across environments."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Language-Interop-and-.NET" }
+  examples:
+    correct: "#Requires -Version 5.1"
+    incorrect: "(no version requirement declared)"
+  tags: [language, compatibility, requires]
+
+- id: LNG-002
+  category: LanguageInterop
+  severity: warning
+  title: "Prefer native PowerShell cmdlets over .NET methods or external tools"
+  description: >
+    Use built-in cmdlets when they exist. Fall back to .NET methods
+    or native executables only when necessary, and wrap them in an
+    advanced function.
+  rationale: "Cmdlets integrate with PowerShell streams, error handling, and pipeline."
+  enforcement: manual
+  references:
+    - { source: S1, section: "Best-Practices/Building-Reusable-Tools" }
+  examples:
+    correct: "Test-Connection -ComputerName $server"
+    incorrect: "ping.exe $server  # unwrapped"
+  tags: [language, cmdlets, interop]
+
+# ═══════════════════════════════════════════════════════════════════
+# CANDIDATE RULES (Step 5 — community cross-check, not auto-merged)
+# ═══════════════════════════════════════════════════════════════════
+
+candidate_rules:
+
+- id: CND-001
+  category: Security
+  severity: warning
+  title: "Avoid Invoke-Expression"
+  description: "Invoke-Expression is a code injection risk. Use alternatives."
+  status: ACCEPT
+  source: "PSScriptAnalyzer PSAvoidUsingInvokeExpression"
+  recommendation: "Promote to SEC-004 in next revision."
+
+- id: CND-002
+  category: FunctionDesign
+  severity: information
+  title: "Limit function length to 100 lines"
+  description: "Extract helper functions when a function exceeds ~100 lines."
+  status: REVIEW
+  source: "Community consensus (various style guides)"
+  recommendation: "Adopt as information-level guideline."
+
+- id: CND-003
+  category: Security
+  severity: warning
+  title: "Avoid using $env:USERNAME for authentication decisions"
+  description: "Environment variables are user-controllable. Use [Security.Principal] instead."
+  status: ACCEPT
+  source: "Community security hardening"
+  recommendation: "Promote to SEC-005 in next revision."
+
+- id: CND-004
+  category: Output
+  severity: information
+  title: "Use Write-Progress for long-running operations"
+  description: "Provide progress feedback for operations iterating over many items."
+  status: ACCEPT
+  source: "S1 Best-Practices/Output-and-Formatting"
+  recommendation: "Promote to OUT-004 in next revision."

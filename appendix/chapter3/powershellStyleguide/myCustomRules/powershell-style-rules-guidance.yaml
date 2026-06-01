@@ -1,0 +1,293 @@
+---
+schema_version: '1.2.0'
+derived_from: 'powershell-style-rules.yaml'
+companion_rule_file: 'powershell-ai.mdc'
+purpose: >
+  Minimal machine-readable guidance layered on the extended YAML. For examples,
+  PSScriptAnalyzer mapping, and full rationale, see the extended source in
+  claudeOpus46ExtendedFiles.
+
+conflict_resolution: >
+  Any disagreement between this guidance (or the extended YAML) and powershell-ai.mdc
+  in this folder is decided in favor of powershell-ai.mdc. Rule text below is already
+  merged to match that policy.
+
+categories:
+  - Naming
+  - Formatting
+  - FunctionDesign
+  - Documentation
+  - ErrorHandling
+  - Output
+  - Performance
+  - Security
+  - Versioning
+  - LanguageInterop
+  - CustomDefaults
+
+rules:
+
+  - id: NAM-001
+    category: Naming
+    severity: error
+    guidance: 'Exported/advanced functions use Verb-Noun (PascalCase) with Get-Verb approved verbs.'
+
+  - id: NAM-002
+    category: Naming
+    severity: warning
+    guidance: 'PascalCase for public module, function, parameter, class, enum, and public variable names; camelCase for private helpers and variables.'
+
+  - id: NAM-003
+    category: Naming
+    severity: warning
+    guidance: 'Lowercase PowerShell keywords and operators (foreach, if, -eq, -match).'
+
+  - id: NAM-004
+    category: Naming
+    severity: error
+    guidance: 'Full cmdlet names in scripts; no aliases (gci, %, ?).'
+
+  - id: NAM-005
+    category: Naming
+    severity: warning
+    guidance: 'Always pass explicit parameter names; no positional binding in scripts.'
+
+  - id: NAM-006
+    category: Naming
+    severity: warning
+    guidance: 'Prefer $PSScriptRoot or absolute paths; avoid ~ and fragile relative paths with .NET.'
+
+  - id: NAM-007
+    category: Naming
+    severity: information
+    guidance: 'Two-letter acronyms uppercase only for two letters (e.g. PS); avoid over-casing compounds.'
+
+  - id: NAM-SIMPLE
+    category: Naming
+    severity: warning
+    guidance: 'Private simple helper functions: camelCase name, no hyphen; plain function body unless promotion to advanced.'
+
+  - id: FMT-001
+    category: Formatting
+    severity: warning
+    guidance: 'Four spaces per indent; spaces not tabs.'
+
+  - id: FMT-002
+    category: Formatting
+    severity: warning
+    guidance: 'Max ~115 columns; splat or implied continuation for long lines.'
+
+  - id: FMT-003
+    category: Formatting
+    severity: warning
+    guidance: 'OTBS braces: opening brace end of line; closing brace new line.'
+
+  - id: FMT-004
+    category: Formatting
+    severity: warning
+    guidance: 'Avoid backtick continuation; use splatting and ( ) [ ] { } continuation.'
+
+  - id: FMT-005
+    category: Formatting
+    severity: information
+    guidance: 'Two blank lines around functions/classes; one between class methods.'
+
+  - id: FMT-006
+    category: Formatting
+    severity: warning
+    guidance: 'Single space around binary operators; exceptions for unary ++/-- and colon-bound switch values.'
+
+  - id: FMT-007
+    category: Formatting
+    severity: warning
+    guidance: 'No semicolons as line terminators.'
+
+  - id: FMT-008
+    category: Formatting
+    severity: information
+    guidance: 'No trailing whitespace.'
+
+  - id: FUN-001
+    category: FunctionDesign
+    severity: warning
+    guidance: 'Scripts and advanced (Verb-Noun) functions use [CmdletBinding()]. Simple private camelCase helpers omit it and heavy param metadata unless needed.'
+
+  - id: FUN-002
+    category: FunctionDesign
+    severity: warning
+    guidance: 'Order param(), begin, process, end explicitly; avoid filter keyword for new code.'
+
+  - id: FUN-003
+    category: FunctionDesign
+    severity: warning
+    guidance: 'Prefer emitting objects on their own line for pipeline output; omit return unless it clarifies early exit or control flow.'
+
+  - id: FUN-004
+    category: FunctionDesign
+    severity: warning
+    guidance: 'Stream output from process {}; begin/end for setup and teardown only.'
+
+  - id: FUN-005
+    category: FunctionDesign
+    severity: warning
+    guidance: 'Prefer parameter validation attributes over manual if/throw in the body.'
+
+  - id: FUN-006
+    category: FunctionDesign
+    severity: warning
+    guidance: 'Declare [OutputType(...)] on advanced functions where it helps callers and tooling.'
+
+  - id: FUN-007
+    category: FunctionDesign
+    severity: warning
+    guidance: 'If using ParameterSetName, set DefaultParameterSetName on CmdletBinding.'
+
+  - id: FUN-008
+    category: FunctionDesign
+    severity: warning
+    guidance: 'State-changing cmdlets: SupportsShouldProcess and $PSCmdlet.ShouldProcess before changes.'
+
+  - id: DOC-001
+    category: Documentation
+    severity: warning
+    guidance: 'Advanced functions: comment-based help block directly above the function; include at least .SYNOPSIS and one .EXAMPLE.'
+
+  - id: DOC-002
+    category: Documentation
+    severity: information
+    guidance: 'Consider inline comments above each parameter in param( ).'
+
+  - id: DOC-003
+    category: Documentation
+    severity: information
+    guidance: 'Comments explain why and non-obvious intent; avoid narrating what the code obviously does.'
+
+  - id: DOC-004
+    category: Documentation
+    severity: information
+    guidance: 'Help text: short, plain sentences for practitioners.'
+
+  - id: ERR-001
+    category: ErrorHandling
+    severity: error
+    guidance: 'Inside try { }, use -ErrorAction Stop on cmdlets you need to catch.'
+
+  - id: ERR-002
+    category: ErrorHandling
+    severity: warning
+    guidance: 'Keep dependent steps in one try block instead of scattered success flags.'
+
+  - id: ERR-003
+    category: ErrorHandling
+    severity: warning
+    guidance: 'Use terminating errors (throw / ThrowTerminatingError) for fatal conditions; Write-Error for non-fatal.'
+
+  - id: OUT-001
+    category: Output
+    severity: warning
+    guidance: 'Use Write-Verbose / Write-Debug / Write-Information; avoid Write-Host except UI/Show-* cases.'
+
+  - id: OUT-002
+    category: Output
+    severity: warning
+    guidance: 'Do not use Format-* inside reusable functions; use format.ps1xml from the module.'
+
+  - id: OUT-003
+    category: Output
+    severity: information
+    guidance: 'One stable output object shape per function where practical.'
+
+  - id: PRF-001
+    category: Performance
+    severity: information
+    guidance: 'Benchmark (Measure-Command / Profiler) before assuming hot-path optimizations.'
+
+  - id: PRF-002
+    category: Performance
+    severity: information
+    guidance: 'Prefer streaming large inputs through the pipeline over buffering entire files.'
+
+  - id: PRF-003
+    category: Performance
+    severity: warning
+    guidance: 'Bitwise on 32-bit patterns: cast to [uint32] or mask to avoid int64 sign-extension surprises.'
+
+  - id: SEC-001
+    category: Security
+    severity: error
+    guidance: 'Credentials as [PSCredential]; no plain-text password parameters.'
+
+  - id: SEC-002
+    category: Security
+    severity: error
+    guidance: 'No ConvertTo-SecureString -AsPlainText for real secrets in source.'
+
+  - id: SEC-003
+    category: Security
+    severity: warning
+    guidance: 'Accept PSCredential from callers; avoid embedding Get-Credential inside library functions.'
+
+  - id: SEC-CND
+    category: Security
+    severity: warning
+    guidance: 'Avoid Invoke-Expression; avoid $env:USERNAME alone for security-sensitive identity checks.'
+
+  - id: VER-001
+    category: Versioning
+    severity: error
+    guidance: 'Module ModuleVersion SemVer MAJOR.MINOR.PATCH.'
+
+  - id: VER-002
+    category: Versioning
+    severity: warning
+    guidance: 'Pre-release builds: hyphen suffix / manifest Prerelease field per tooling.'
+
+  - id: VER-003
+    category: Versioning
+    severity: error
+    guidance: 'Published module versions are immutable; bump version for fixes.'
+
+  - id: VER-004
+    category: Versioning
+    severity: warning
+    guidance: 'Ship a .psd1 manifest for each module.'
+
+  - id: VER-005
+    category: Versioning
+    severity: warning
+    guidance: 'On version bumps, reset lower segments per SemVer (e.g. new MAJOR -> 0.0).'
+
+  - id: LNG-001
+    category: LanguageInterop
+    severity: information
+    guidance: 'Declare #Requires -Version to the lowest version that matches real dependencies.'
+
+  - id: LNG-002
+    category: LanguageInterop
+    severity: warning
+    guidance: 'Prefer native cmdlets when they fit; otherwise wrap stable .NET using type-accelerator/static syntax or New-Object when more reliable for handwritten code.'
+
+  - id: OUT-CND
+    category: Output
+    severity: information
+    guidance: 'Long loops: consider Write-Progress for user feedback.'
+
+  - id: CUS-001
+    category: CustomDefaults
+    severity: warning
+    guidance: 'Strings: prefer single quotes; use double only when expansion or embedding requires it.'
+
+  - id: CUS-002
+    category: CustomDefaults
+    severity: information
+    guidance: 'Avoid the -f format operator unless unavoidable.'
+
+  - id: CUS-003
+    category: CustomDefaults
+    severity: information
+    guidance: 'Explanatory comments: prefix with ##.'
+
+  - id: CUS-F8
+    category: CustomDefaults
+    severity: information
+    guidance: 'Explicit demo / F8 / slide / one-liner tasks: prefer a short one-liner; no functions or advanced cmdlets unless the user asks; no prerequisite validation. All other rules relax only for that snippet.'

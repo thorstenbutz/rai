@@ -1,0 +1,16 @@
+---
+description: PowerShell naming conventions and identifier rules
+globs: ["*.ps1", "*.psm1", "*.psd1"]
+---
+# Generated from: core/powershell-style-rules.yaml v1.0.0
+# Do not edit — regenerate from core.
+
+# PowerShell Naming Rules
+
+- Use Verb-Noun format with PascalCase for function names; only approved verbs from Get-Verb (NAM-001)
+- Use PascalCase for all public identifiers: functions, parameters, variables, module names (NAM-002)
+- Write PowerShell keywords (foreach, if, param) and operators (-eq, -match) in lowercase (NAM-003)
+- Use full command names — never aliases (gci, ?, %) in scripts (NAM-004)
+- Use full explicit parameter names — no positional binding (NAM-005)
+- Use explicit paths via $PSScriptRoot — avoid ~ and relative paths (NAM-006)
+- Two-letter acronyms: both uppercase (e.g. $PSBoundParameters); do not extend to compound acronyms (NAM-007)

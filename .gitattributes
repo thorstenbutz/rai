@@ -1,0 +1,20 @@
+# Office documents - treat as binary
+*.docx   binary
+*.dotx   binary
+*.docm   diff=astextplain
+*.doc    diff=astextplain
+*.dot    diff=astextplain
+*.xlsx   binary
+*.xlsm   binary
+*.xls    binary
+*.xlsb   binary
+*.xltx   binary
+*.pptx   binary
+*.pptm   binary
+*.ppt    binary
+*.potx   binary
+*.ppsx   binary
+*.vsdx   binary
+*.vsd    binary
+*.mpp    binary
+*.pdf    binary

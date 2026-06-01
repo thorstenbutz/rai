@@ -1,0 +1,35 @@
+---
+description: PowerShell function design, documentation, and structure rules
+globs: ["*.ps1", "*.psm1"]
+---
+# Generated from: core/powershell-style-rules.yaml v1.0.0
+# Do not edit — regenerate from core.
+
+# Function Design
+
+- Always use [CmdletBinding()] on every function and script (FUN-001)
+- Declare param(), begin, process, end blocks explicitly and in order (FUN-002)
+- Avoid the return keyword — emit objects directly in the process block (FUN-003)
+- Emit pipeline output in process {}, not begin {} or end {} (FUN-004)
+- Use parameter validation attributes ([ValidateRange()], [ValidateSet()], etc.) instead of body validation (FUN-005)
+- Specify [OutputType()] on all advanced functions (FUN-006)
+- Provide DefaultParameterSetName when using parameter sets (FUN-007)
+- Use SupportsShouldProcess and call $PSCmdlet.ShouldProcess() for state-changing functions (FUN-008)
+
+# Documentation
+
+- Write comment-based help (.SYNOPSIS + .EXAMPLE) inside every function (DOC-001)
+- Document each parameter with a comment directly above its declaration in the param block (DOC-002)
+- Write comments that explain reasoning and decisions, not what the code does (DOC-003)
+- Write comment-based help in simple, accessible language (DOC-004)
+
+# Performance
+
+- Cast operands to [uint32] in bitwise operations to prevent int64 sign-extension bugs (PRF-003)
+- Measure with Measure-Command before optimising — performance intuition is unreliable in PowerShell (PRF-001)
+- Prefer pipeline streaming over buffering entire collections into memory (PRF-002)
+
+# Language & Interop
+
+- Declare #Requires -Version for minimum PowerShell version (LNG-001)
+- Prefer native cmdlets over .NET methods or external executables; wrap non-native in advanced functions (LNG-002)

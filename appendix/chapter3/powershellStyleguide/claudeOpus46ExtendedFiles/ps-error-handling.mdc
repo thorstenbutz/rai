@@ -1,0 +1,24 @@
+---
+description: PowerShell error handling, security, and output rules
+globs: ["*.ps1", "*.psm1"]
+---
+# Generated from: core/powershell-style-rules.yaml v1.0.0
+# Do not edit — regenerate from core.
+
+# PowerShell Error Handling
+
+- Use -ErrorAction Stop on cmdlets inside try blocks (ERR-001)
+- Place entire transaction inside try block — no external success flags (ERR-002)
+- Use $PSCmdlet.ThrowTerminatingError() for critical failures; Write-Error for non-fatal (ERR-003)
+
+# Security
+
+- Use [PSCredential] for credentials — never [string] passwords (SEC-001)
+- Never use ConvertTo-SecureString -AsPlainText -Force in production (SEC-002)
+- Accept PSCredential as parameter — do not call Get-Credential inside functions (SEC-003)
+
+# Output
+
+- Use Write-Verbose, Write-Debug, Write-Information — not Write-Host (OUT-001)
+- Do not use Format-Table or Format-List inside reusable functions (OUT-002)
+- Avoid mixing output types in a single function (OUT-003)

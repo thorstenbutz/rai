@@ -1,0 +1,10 @@
+wiesbaden.code-workspace
+
+# Slide build artefacts
+dist/
+build/node_modules/
+build/package-lock.json
+
+output
+# Session handoffs (keep README, ignore generated handoffs)
+.memory-bank/session/handoff-*.md

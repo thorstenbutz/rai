@@ -1,0 +1,17 @@
+---
+description: PowerShell code layout, formatting, and whitespace rules
+globs: ["*.ps1", "*.psm1"]
+---
+# Generated from: core/powershell-style-rules.yaml v1.0.0
+# Do not edit — regenerate from core.
+
+# PowerShell Formatting Rules
+
+- Use four spaces per indentation level — no tabs (FMT-001)
+- Limit lines to 115 characters; use splatting or implied continuation (FMT-002)
+- One True Brace Style: opening brace at end of line, closing brace on new line (FMT-003)
+- Avoid backtick line continuation — use splatting, parentheses, brackets, pipe breaks (FMT-004)
+- Surround functions and classes with two blank lines (FMT-005)
+- Single space around operators and parameter names; no space for unary ops (FMT-006)
+- No semicolons as line terminators (FMT-007)
+- No trailing whitespace (FMT-008)
