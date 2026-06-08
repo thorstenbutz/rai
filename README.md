@@ -14,8 +14,7 @@ We created three chapters, each containing a single lab. Due to the non-determin
    Lab: A SKILL for AutomatedLab
 
 ## Slides
-
-[slides\reverse-aingineering.pdf](slides\reverse-aingineering.pdf)
+[slides/reverse-aingineering.pdf](slides/reverse-aingineering.pdf)
 
 ## Prerequisites
 
